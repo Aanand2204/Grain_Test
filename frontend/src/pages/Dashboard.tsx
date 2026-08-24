@@ -24,9 +24,7 @@ export default function Dashboard() {
       <section>
         <h1 className="text-3xl font-bold text-slate-900">🌾 GrainSense</h1>
         <p className="mt-2 max-w-2xl text-slate-600">
-          An end-to-end grain &amp; pulse image classifier. Five attention-augmented CNN models
-          (MobileNetV2 / Xception with CBAM, LE-CBAM and MSCA-CBAM) are served from a FastAPI
-          backend with Grad-CAM explainability and MLflow experiment tracking.
+          An end-to-end grain &amp; pulse image classifier.
         </p>
       </section>
 

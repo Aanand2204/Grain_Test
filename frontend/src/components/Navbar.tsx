@@ -5,7 +5,6 @@ const LINKS = [
   { to: "/dataset", label: "Dataset" },
   { to: "/evaluation", label: "Evaluation" },
   { to: "/predict", label: "Prediction" },
-  { to: "/about", label: "About" },
 ];
 
 export default function Navbar() {

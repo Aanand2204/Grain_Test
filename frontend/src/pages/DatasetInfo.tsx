@@ -64,11 +64,6 @@ export default function DatasetInfo() {
           </ul>
         </div>
       </section>
-
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="mb-2 font-semibold text-slate-800">Source</h2>
-        <p className="text-sm text-slate-600">{data.source_note}</p>
-      </section>
     </div>
   );
 }
