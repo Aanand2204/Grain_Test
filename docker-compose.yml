@@ -1,0 +1,48 @@
+
+# GrainSense full stack: backend (FastAPI) + frontend (nginx) + MLflow.
+# NOTE: written but NOT build-verified — no Docker in the authoring environment.
+# Run:  docker compose up --build
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+      - HF_MODEL_REPO=${HF_MODEL_REPO:-vaidehibh/grain_classifier}
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - CORS_ORIGINS=http://localhost:5173,http://localhost
+      - MODEL_CACHE_DIR=/app/.model_cache
+    volumes:
+      - model_cache:/app/.model_cache
+    depends_on:
+      - mlflow
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # For same-host dev; point at the backend's public URL in real deployments.
+        VITE_API_BASE_URL: http://localhost:8000/api
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.16.2
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+
+volumes:
+  model_cache:
+  mlflow_data:

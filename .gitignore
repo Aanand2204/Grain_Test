@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+*.egg-info/
+
+# Secrets / env
+.env
+.env.local
+backend/.env
+frontend/.env
+
+# Model cache (checkpoints downloaded from Hugging Face at runtime)
+backend/.model_cache/
+.model_cache/
+*.keras
+
+# MLflow local store
+mlruns/
+mlflow/experiments/*
+!mlflow/experiments/.gitkeep
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# Misc
+.DS_Store
+*.log
+.pytest_cache/
