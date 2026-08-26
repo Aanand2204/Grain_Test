@@ -21,6 +21,12 @@ steps:
       - '--allow-unauthenticated'
       - '--port'
       - '8000'
+      - '--memory'
+      - '2Gi'
+      - '--cpu'
+      - '2'
+      - '--timeout'
+      - '300'
 
 images:
   - 'us-central1-docker.pkg.dev/$PROJECT_ID/grain-repo/backend:$COMMIT_SHA'
