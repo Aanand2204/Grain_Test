@@ -74,11 +74,11 @@ steps:
     args:
       - '-c'
       - |
-        FRONTEND_URL=$(gcloud run services describe grain-classifier-frontend \
+        FRONTEND_URL=$$(gcloud run services describe grain-classifier-frontend \
           --region us-central1 --format='value(status.url)')
         gcloud run services update grain-classifier-backend \
           --region us-central1 \
-          --set-env-vars "CORS_ORIGINS=${FRONTEND_URL}"
+          --set-env-vars "CORS_ORIGINS=$${FRONTEND_URL}"
 
 images:
   - 'us-central1-docker.pkg.dev/$PROJECT_ID/grain-repo/backend:$COMMIT_SHA'
