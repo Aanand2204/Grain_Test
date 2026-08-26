@@ -28,8 +28,61 @@ steps:
       - '--timeout'
       - '300'
 
+  # 4. Look up the backend's public URL, needed to bake into the frontend build
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: bash
+    args:
+      - '-c'
+      - |
+        gcloud run services describe grain-classifier-backend \
+          --region us-central1 --format='value(status.url)' > /workspace/backend_url.txt
+        cat /workspace/backend_url.txt
+
+  # 5. Build the frontend image (API base URL is baked in at build time by Vite)
+  - name: 'gcr.io/cloud-builders/docker'
+    entrypoint: bash
+    args:
+      - '-c'
+      - |
+        docker build \
+          --build-arg VITE_API_BASE_URL="$(cat /workspace/backend_url.txt)/api" \
+          -t us-central1-docker.pkg.dev/$PROJECT_ID/grain-repo/frontend:$COMMIT_SHA \
+          ./frontend
+
+  # 6. Push the frontend image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/grain-repo/frontend:$COMMIT_SHA']
+
+  # 7. Deploy the frontend to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'grain-classifier-frontend'
+      - '--image'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/grain-repo/frontend:$COMMIT_SHA'
+      - '--region'
+      - 'us-central1'
+      - '--allow-unauthenticated'
+      - '--port'
+      - '80'
+
+  # 8. Point the backend's CORS allow-list at the frontend's URL
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: bash
+    args:
+      - '-c'
+      - |
+        FRONTEND_URL=$(gcloud run services describe grain-classifier-frontend \
+          --region us-central1 --format='value(status.url)')
+        gcloud run services update grain-classifier-backend \
+          --region us-central1 \
+          --set-env-vars "CORS_ORIGINS=${FRONTEND_URL}"
+
 images:
   - 'us-central1-docker.pkg.dev/$PROJECT_ID/grain-repo/backend:$COMMIT_SHA'
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/grain-repo/frontend:$COMMIT_SHA'
 
 options:
   logging: CLOUD_LOGGING_ONLY
